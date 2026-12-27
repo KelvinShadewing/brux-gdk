@@ -21,6 +21,8 @@
 | FLOP SOURCE |
 \*===========*/
 
+#include <cmath>
+
 #include <simplesquirrel/vm.hpp>
 
 #include "brux/flop.hpp"
@@ -41,23 +43,23 @@ void xyFlopDraw(
 	int cx, // Camera X position
 	int cy, // Camera Y position
 	int ca, // Camera angle
-	int near, // Near plane distance
-	int far, // Far plane distance
+	int nearPlane, // Near plane distance
+	int farPlane, // Far plane distance
 	int fov, // Field of view
 	int scale // Scaling factor
 ) {
 	if (src < 0
 	|| src >= static_cast<int>(vcTextures.size())
 	|| vcTextures[src] == nullptr
-	|| near <= 0
-	|| far <= 0
-	|| far <= near
+	|| nearPlane <= 0
+	|| farPlane <= 0
+	|| farPlane <= nearPlane
 	|| fov <= 0) {
 		xyPrint("xyFlopDraw: Invalid parameters or texture ID.");
 		xyPrint("Source: %i, X: %i, Y: %i, Width: %i, Height: %i",
 			src, x, y, w, h);
-		if(far <= near) {
-			xyPrint("Near plane (%i) must be less than far plane (%i).", near, far);
+		if(farPlane <= nearPlane) {
+			xyPrint("Near plane (%i) must be less than far plane (%i).", nearPlane, farPlane);
 		}
 		if(fov <= 0) {
 			xyPrint("Field of view (%i) must be greater than 0.", fov);
@@ -83,18 +85,18 @@ void xyFlopDraw(
 
 	// Get points along near and far planes
 	float fov_rad = static_cast<float>(fov) * 3.14159265f / 180.0f;
-	float fov_scale = tan(fov_rad / 2.0f);
+	float fov_scale = std::tan(fov_rad / 2.0f);
 
 	float rad = static_cast<float>(ca) * 3.14159265f / 180.0f; // Convert angle to radians
 	float fovScale = static_cast<float>(fov_rad) / 90.0f; // Normalize FOV (assuming 90 is default)
-	float nx0 = cx + near * cos(rad) * fovScale;
-	float ny0 = cy + near * sin(rad) * fovScale;
-	float nx1 = cx - near * cos(rad) * fovScale;
-	float ny1 = cy - near * sin(rad) * fovScale;
-	float fx0 = cx + far * cos(rad) * fovScale;
-	float fy0 = cy + far * sin(rad) * fovScale;
-	float fx1 = cx - far * cos(rad) * fovScale;
-	float fy1 = cy - far * sin(rad) * fovScale;
+	float nx0 = cx + nearPlane * std::cos(rad) * fovScale;
+	float ny0 = cy + nearPlane * std::sin(rad) * fovScale;
+	float nx1 = cx - nearPlane * std::cos(rad) * fovScale;
+	float ny1 = cy - nearPlane * std::sin(rad) * fovScale;
+	float fx0 = cx + farPlane * std::cos(rad) * fovScale;
+	float fy0 = cy + farPlane * std::sin(rad) * fovScale;
+	float fx1 = cx - farPlane * std::cos(rad) * fovScale;
+	float fy1 = cy - farPlane * std::sin(rad) * fovScale;
 	float cnx = (nx0 + nx1 + fx0 + fx1) / 4.0f; // Center X coordinate
 	float cny = (ny0 + ny1 + fy0 + fy1) / 4.0f; // Center Y coordinate
 
@@ -105,11 +107,11 @@ void xyFlopDraw(
 	float horizon = h; // Camera at bottom of screen
 
 	float angle_rad = static_cast<float>(ca) * 3.14159265f / 180.0f;
-	float cos_a = cos(angle_rad);
-	float sin_a = sin(angle_rad);
+	float cos_a = std::cos(angle_rad);
+	float sin_a = std::sin(angle_rad);
 
 	for (int j = -h / 2; j < h / 2; j++) {
-		float z = near + (far - near) * ((float)j / (float)h);
+		float z = nearPlane + (farPlane - nearPlane) * (static_cast<float>(j) / static_cast<float>(h));
 
 		for (int i = 0; i < w; i++) {
 			float dx = (i - center_x) / (h * fov_scale);

@@ -21,7 +21,9 @@
 #ifndef _BRUX_FLOP_HPP_
 #define _BRUX_FLOP_HPP_
 
-void xyFlopDraw(int src, int x, int y, int w, int h, int cx, int cy, int ca, int near, int far, int fov, int scale);
+namespace ssq { class VM; }
+
+void xyFlopDraw(int src, int x, int y, int w, int h, int cx, int cy, int ca, int nearPlane, int farPlane, int fov, int scale);
 void xyRegisterFlopAPI(ssq::VM& vm);
 
 #endif
